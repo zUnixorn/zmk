@@ -35,6 +35,7 @@ struct behavior_sticky_key_config {
     bool quick_release;
     bool lazy;
     bool ignore_modifiers;
+    bool toggling;
     struct zmk_behavior_binding behavior;
 };
 
@@ -163,6 +164,9 @@ static int on_sticky_key_binding_pressed(struct zmk_behavior_binding *binding,
         LOG_DBG("found same sticky key pressed at position %d, release it first", event.position);
         stop_timer(sticky_key);
         release_sticky_key_behavior(sticky_key, event.timestamp);
+
+        if (sticky_key->config->toggling)
+            return ZMK_BEHAVIOR_OPAQUE;
     }
     sticky_key = store_sticky_key(&event, binding->param1, cfg);
     if (sticky_key == NULL) {
@@ -391,6 +395,7 @@ static int behavior_sticky_key_init(const struct device *dev) {
         .quick_release = DT_INST_PROP(n, quick_release),                                           \
         .lazy = DT_INST_PROP(n, lazy),                                                             \
         .ignore_modifiers = DT_INST_PROP(n, ignore_modifiers),                                     \
+        .toggling = DT_INST_PROP(n, toggling),                                                     \
     };                                                                                             \
     BEHAVIOR_DT_INST_DEFINE(n, behavior_sticky_key_init, NULL, NULL,                               \
                             &behavior_sticky_key_config_##n, POST_KERNEL,                          \
