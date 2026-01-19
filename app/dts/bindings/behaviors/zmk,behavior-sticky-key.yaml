@@ -20,3 +20,5 @@ properties:
     type: boolean
   ignore-modifiers:
     type: boolean
+  toggling:
+    type: boolean
